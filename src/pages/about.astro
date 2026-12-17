@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+import { HANDHELDS } from '../data/handhelds';
+
+const OFFICIAL_SOURCES = [
+  { name: 'Nintendo Official Hardware Specs', url: 'https://www.nintendo.com/us/gaming-systems/switch-2/tech-specs/', scope: 'Switch 2, Switch OLED, Switch Lite, Switch V2 chassis & weight measurements' },
+  { name: 'Valve Steam Deck Technical Specifications', url: 'https://www.steamdeck.com/en/tech', scope: 'Steam Deck OLED & LCD 298×117×49 mm shell and 640 g / 669 g weights' },
+  { name: 'ASUS ROG Ally X & Z1 Extreme Specs', url: 'https://rog.asus.com/gaming-handhelds/rog-ally/rog-ally-x-2024/spec/', scope: 'ROG Ally X 280×111×36.9 mm grip depth and 80Wh battery chassis' },
+  { name: 'Lenovo Legion Go & Go S Technical Sheets', url: 'https://www.lenovo.com/us/en/p/handheld/legion-go/len106g0001', scope: 'Legion Go 8.8" (854 g) and Legion Go S 8.0" (730 g) physical footprints' },
+  { name: 'PlayStation Portal Hardware Overview', url: 'https://www.playstation.com/en-us/accessories/playstation-portal-remote-player/', scope: 'PlayStation Portal 337×150×95 mm DualSense split-grip dimensions' },
+];
+
+const aboutLd = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE.name} & Measurement Methodology`,
+  url: `${SITE.url}/about/`,
+  dateModified: '2026-12-17',
+  citation: OFFICIAL_SOURCES.map((s) => s.url),
+  mainEntity: {
+    '@type': 'Organization',
+    name: `${SITE.name} Spec Lab`,
+    url: SITE.url,
+    logo: `${SITE.url}/brand-icon-512.png`,
+    email: SITE.email,
+    description: SITE.description,
+  },
+};
+
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'About & Methodology', item: `${SITE.url}/about/` },
+  ],
+};
+---
+
+<BaseLayout
+  title="About Switch2Size & Measurement Methodology"
+  description="How Switch2Size verifies official millimeter dimensions, flat body vs grip depth, screen area math, and weights across 18 handheld gaming consoles."
+  pageType="about"
+  hideNextSteps={true}
+  jsonLd={[aboutLd, breadcrumbLd]}
+>
+  <article class="mx-auto max-w-4xl px-4 sm:px-6 py-10 space-y-8">
+    <header class="space-y-3">
+      <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase">
+        <span class="font-bold" style="color:var(--accent)">Methodology &amp; Verification</span>
+        <span style="color:var(--muted)">·</span>
+        <span style="color:var(--muted)">Specs Verified: December 2026</span>
+      </div>
+      <h1 class="font-display text-3xl sm:text-4xl font-bold" style="color:var(--ink)">
+        About {SITE.name}
+      </h1>
+      <p class="text-sm sm:text-base leading-relaxed" style="color:var(--muted)">
+        {SITE.name} is an independent, browser-local 1:1 scale reference covering <strong style="color:var(--ink)">{HANDHELDS.length} handheld gaming consoles</strong>. Every SVG outline, X-Ray overlay, and top-down thickness profile is rendered mathematically from published millimeter dimensions — zero account wall, zero manipulated marketing renders.
+      </p>
+    </header>
+
+    <section class="ui-card p-5 space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">How We Normalize Physical Specs</h2>
+      <ul class="space-y-2 text-sm leading-relaxed list-disc pl-5" style="color:var(--muted)">
+        <li><strong style="color:var(--ink)">Flat Body vs. Max Grip Depth:</strong> Manufacturers often headline flat chassis thickness (e.g., 13.9 mm on Switch 2) while ignoring thumbsticks and rear triggers (31.4 mm). We record both so you know whether a carrying case will actually zip shut.</li>
+        <li><strong style="color:var(--ink)">Exact Screen Area Math:</strong> Diagonal inches alone mislead across 16:9 vs. 16:10 vs. 10:9 screens. Every display rectangle is computed trigonometrically from diagonal inches and native aspect ratio.</li>
+        <li><strong style="color:var(--ink)">Unified 1:1 Scale Engine:</strong> Both consoles and optional real-world references (ISO 7810 credit card, iPhone 16 Pro, US dollar bill) share one exact pixel-per-millimeter scale factor.</li>
+      </ul>
+    </section>
+
+    <section class="ui-card p-5 space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Primary Manufacturer Spec Sources</h2>
+      <ul class="space-y-2.5 text-xs sm:text-sm" style="color:var(--muted)">
+        {OFFICIAL_SOURCES.map((src) => (
+          <li class="border-b pb-2 last:border-b-0 last:pb-0" style="border-color:var(--border)">
+            <a href={src.url} target="_blank" rel="noopener noreferrer" class="font-semibold hover:underline" style="color:var(--accent-b)">
+              {src.name} ↗
+            </a>
+            <p class="mt-0.5">{src.scope}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="ui-card p-5 space-y-2.5">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Corrections Log &amp; Independence Disclosure</h2>
+      <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">
+        <strong style="color:var(--ink)">2026-12-17 (v1.0):</strong> Published verified millimeter dimensions, body vs. stick/grip depths, and weight specs for 18 handhelds including Nintendo Switch 2, Steam Deck OLED, ROG Ally X, Legion Go S, and MSI Claw 8 AI+.
+      </p>
+      <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">
+        {SITE.name} is not affiliated with Nintendo, Valve, ASUS, Lenovo, Sony, or any accessory brand. Outbound carrying-case links may earn an affiliate commission at no extra cost to you. Spot a millimeter discrepancy? Email <a href={`mailto:${SITE.email}`} class="font-semibold underline" style="color:var(--accent-b)">{SITE.email}</a> with a manufacturer spec sheet link and we will audit and update it.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

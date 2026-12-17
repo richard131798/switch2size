@@ -1,0 +1,174 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SizeComparator from '../../components/SizeComparator.astro';
+import { SITE } from '../../config/site';
+import { getAllMatchupPairs, compareHandhelds, mmToIn, gToOz, type MatchupPair } from '../../data/handhelds';
+
+export function getStaticPaths() {
+  return getAllMatchupPairs().map((pair) => ({
+    params: { pair: pair.pairSlug },
+    props: { pair },
+  }));
+}
+
+interface Props {
+  pair: MatchupPair;
+}
+
+const { pair } = Astro.props;
+const { a, b } = pair;
+const delta = compareHandhelds(a, b);
+const related = getAllMatchupPairs()
+  .filter((p) => p.pairSlug !== pair.pairSlug && (p.aSlug === a.slug || p.bSlug === b.slug || p.aSlug === 'switch-2'))
+  .slice(0, 6);
+
+const affA = SITE.defaultAffiliates.find((x) => x.slug === a.affiliateSlug) || SITE.defaultAffiliates[0];
+const affB = SITE.defaultAffiliates.find((x) => x.slug === b.affiliateSlug) || SITE.defaultAffiliates[1];
+const gearCards = affA.slug === affB.slug ? [affA] : [affA, affB];
+
+const rawVsTitle = `${a.shortName} vs ${b.shortName} Size (1:1 Scale)`;
+const pageTitle = rawVsTitle.length <= 58 ? rawVsTitle : `${a.shortName} vs ${b.shortName} Size`;
+const pageDesc = `${delta.headlineVerdict} Exact mm/inch dimensions, X-Ray overlay, grip thickness, weight delta, and carrying-case fit.`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Matchups', item: `${SITE.url}/vs/` },
+    { '@type': 'ListItem', position: 3, name: `${a.shortName} vs ${b.shortName}`, item: `${SITE.url}/vs/${pair.pairSlug}/` },
+  ],
+};
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={pageDesc}
+  pageType="matchup"
+  hideNextSteps={true}
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 py-6 space-y-8">
+    <!-- Breadcrumb + Direct Answer H1 -->
+    <div class="space-y-2">
+      <nav aria-label="Breadcrumb" class="font-mono text-xs flex items-center gap-2" style="color:var(--muted)">
+        <a href="/" class="hover:underline">Home</a>
+        <span>/</span>
+        <a href="/vs/" class="hover:underline">Matchups</a>
+        <span>/</span>
+        <span style="color:var(--ink)">{a.shortName} vs {b.shortName}</span>
+      </nav>
+      <h1 class="font-display text-2xl sm:text-4xl font-bold tracking-tight" style="color:var(--ink)">
+        {a.name} vs {b.name} Size Comparison
+      </h1>
+      <p class="text-sm sm:text-base font-medium leading-relaxed max-w-3xl" style="color:var(--muted)">
+        {delta.headlineVerdict} More portable pick: <strong style="color:var(--ink)">{delta.morePortable.name}</strong>. Larger display pick: <strong style="color:var(--ink)">{delta.biggerScreen.name}</strong>.
+      </p>
+    </div>
+
+    <!-- Pre-Locked 1:1 Comparator -->
+    <SizeComparator initialA={a.slug} initialB={b.slug} compact={true} />
+
+    <!-- Opinionated Verdict & Who Should Skip -->
+    <section data-track-sec="verdict" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="ui-card p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-display text-lg font-bold" style="color:var(--accent)">
+            Pick {a.shortName} If…
+          </h2>
+          <span class="font-mono text-xs" style="color:var(--muted)">{a.weightG} g · {a.screenIn}"</span>
+        </div>
+        <p class="text-sm leading-relaxed" style="color:var(--ink)">{a.bestFor}</p>
+        <div class="rounded-lg border p-3 text-xs space-y-1" style="border-color:var(--border);background:var(--surface-alt)">
+          <div class="font-mono font-bold uppercase" style="color:var(--muted)">Who Should Skip {a.shortName}</div>
+          <p style="color:var(--ink)">{a.skipIf}</p>
+        </div>
+        <div class="text-xs leading-relaxed" style="color:var(--muted)">
+          <strong style="color:var(--ink)">Bag &amp; Case Fit:</strong> {a.caseFitNote}
+        </div>
+      </div>
+
+      <div class="ui-card p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="font-display text-lg font-bold" style="color:var(--accent-b)">
+            Pick {b.shortName} If…
+          </h2>
+          <span class="font-mono text-xs" style="color:var(--muted)">{b.weightG} g · {b.screenIn}"</span>
+        </div>
+        <p class="text-sm leading-relaxed" style="color:var(--ink)">{b.bestFor}</p>
+        <div class="rounded-lg border p-3 text-xs space-y-1" style="border-color:var(--border);background:var(--surface-alt)">
+          <div class="font-mono font-bold uppercase" style="color:var(--muted)">Who Should Skip {b.shortName}</div>
+          <p style="color:var(--ink)">{b.skipIf}</p>
+        </div>
+        <div class="text-xs leading-relaxed" style="color:var(--muted)">
+          <strong style="color:var(--ink)">Bag &amp; Case Fit:</strong> {b.caseFitNote}
+        </div>
+      </div>
+    </section>
+
+    <!-- Key Physical Differences Breakdown -->
+    <section data-track-sec="breakdown" class="ui-card p-5 space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">
+        Exact Dimension &amp; Ergonomics Breakdown
+      </h2>
+      <ul class="space-y-2 text-sm leading-relaxed" style="color:var(--muted)">
+        <li>
+          <strong style="color:var(--ink)">Width &amp; Pocket Footprint:</strong> {a.name} is {a.widthMm} mm ({mmToIn(a.widthMm)}") wide versus {b.widthMm} mm ({mmToIn(b.widthMm)}") on {b.name} — a {Math.abs(delta.widthDiffMm)} mm difference ({delta.widthPct > 0 ? `+${delta.widthPct}%` : `${delta.widthPct}%`}).
+        </li>
+        <li>
+          <strong style="color:var(--ink)">Grip Thickness &amp; Bag Bulk:</strong> Flat chassis thickness is {a.bodyThickMm} mm vs {b.bodyThickMm} mm, but real bag clearance is dictated by stick/grip depth: {a.maxThickMm} mm vs {b.maxThickMm} mm.
+        </li>
+        <li>
+          <strong style="color:var(--ink)">Wrist Fatigue &amp; Weight:</strong> {a.shortName} weighs {a.weightG} g ({gToOz(a.weightG)} oz) while {b.shortName} weighs {b.weightG} g ({gToOz(b.weightG)} oz) — a {Math.abs(delta.weightDiffG)} g gap you will feel after 30 minutes of unsupported handheld play.
+        </li>
+        <li>
+          <strong style="color:var(--ink)">Screen Real Estate:</strong> {a.shortName} delivers {delta.screenAreaA} cm² ({a.screenIn}" {a.aspectRatio}) vs {delta.screenAreaB} cm² ({b.screenIn}" {b.aspectRatio}) on {b.shortName} ({delta.screenAreaPct > 0 ? `+${delta.screenAreaPct}%` : `${delta.screenAreaPct}%`} visible area).
+        </li>
+      </ul>
+    </section>
+
+    <!-- Contextual Carrying Case Picks -->
+    <section data-track-sec="gear" class="space-y-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="font-display text-lg font-bold" style="color:var(--ink)">
+          Matched Travel Cases for {a.shortName} &amp; {b.shortName}
+        </h2>
+        <span class="font-mono text-[11px]" style="color:var(--muted)">Affiliate disclosure: we may earn a commission on purchases.</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {gearCards.map((aff) => (
+          <div class="ui-card p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded" style="background:var(--surface-alt);color:var(--accent-b)">{aff.bestFor}</span>
+                <span class="font-mono text-xs font-bold" style="color:var(--muted)">{aff.priceHint}</span>
+              </div>
+              <h3 class="font-display text-sm font-bold" style="color:var(--ink)">{aff.name}</h3>
+              <p class="text-xs leading-relaxed" style="color:var(--muted)">{aff.desc}</p>
+            </div>
+            <a
+              href={`/api/go?p=${aff.slug}&pos=vs_${pair.pairSlug}`}
+              rel="sponsored nofollow noopener"
+              target="_blank"
+              class="ui-btn-primary spring-press inline-flex items-center justify-center px-3 py-2 text-xs font-bold"
+            >
+              {aff.ctaLabel}
+            </a>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Related Matchups -->
+    <section class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Related Size Comparisons</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {related.map((r) => (
+          <a href={`/vs/${r.pairSlug}/`} class="ui-card ui-card-interactive p-3.5 flex items-center justify-between text-xs sm:text-sm font-semibold">
+            <span style="color:var(--ink)">{r.a.shortName} vs {r.b.shortName}</span>
+            <span style="color:var(--accent-b)">→</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

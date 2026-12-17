@@ -1,0 +1,24 @@
+# Switch2Size — Nintendo Switch 2 1:1 Size Comparison Tool
+
+> Free, instant, millimeter-accurate visual size comparison tool for Nintendo Switch 2 vs Steam Deck OLED, Switch OLED, Switch Lite, ASUS ROG Ally X, Lenovo Legion Go, PlayStation Portal, and 11 more handheld gaming consoles.
+
+## Key Dimensions (Verified Official Specs)
+- **Nintendo Switch 2**: 271.8 × 115.6 × 13.9 mm (31.4 mm incl. sticks), 534 g, 7.9" 1080p 120Hz LCD
+- **Steam Deck OLED**: 298.0 × 117.0 × 24.0 mm (49.0 mm grips), 640 g, 7.4" 800p 90Hz OLED
+- **Nintendo Switch OLED**: 242.0 × 102.0 × 13.9 mm (28.4 mm sticks), 420 g, 7.0" 720p 60Hz OLED
+- **Nintendo Switch Lite**: 208.0 × 91.1 × 13.9 mm (28.4 mm sticks), 275 g, 5.5" 720p 60Hz LCD
+- **ASUS ROG Ally X**: 280.0 × 111.0 × 24.7 mm (36.9 mm grips), 678 g, 7.0" 1080p 120Hz VRR IPS
+- **Lenovo Legion Go**: 299.0 × 131.0 × 20.1 mm (41.0 mm grips), 854 g, 8.8" 1600p 144Hz IPS
+- **PlayStation Portal**: 337.0 × 150.0 × 18.0 mm (95.0 mm grips), 529 g, 8.0" 1080p 60Hz IPS
+
+## Primary URLs
+- Interactive 1:1 Comparator: https://switch2size.com/
+- All Matchups Directory: https://switch2size.com/vs/
+- All 18 Handheld Specs: https://switch2size.com/devices/
+- Top Comparison: https://switch2size.com/vs/switch-2-vs-steam-deck-oled/
+- Switch 2 vs Switch OLED: https://switch2size.com/vs/switch-2-vs-switch-oled/
+- Switch 2 vs ROG Ally X: https://switch2size.com/vs/switch-2-vs-rog-ally-x/
+
+## Read-Only MCP Endpoint
+- Streamable HTTP JSON-RPC 2.0: https://switch2size.com/mcp
+- Tools: `compare_handheld_sizes`, `get_handheld_specs`

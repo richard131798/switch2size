@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { HANDHELDS, mmToIn, gToOz } from '../../data/handhelds';
+---
+
+<BaseLayout
+  title="18 Handheld Console Dimensions & Weight Specs"
+  description="Verified millimeter and inch dimensions, grip thickness, weight, and display specs for Nintendo Switch 2, Steam Deck OLED, Switch OLED, ROG Ally X, Legion Go, and 13 more handhelds."
+  pageType="directory"
+  hideNextSteps={true}
+>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-6">
+    <div class="space-y-2">
+      <p class="font-mono text-xs font-bold uppercase" style="color:var(--accent)">Hardware Spec Database</p>
+      <h1 class="font-display text-2xl sm:text-4xl font-bold" style="color:var(--ink)">
+        All 18 Handheld Console Dimensions
+      </h1>
+      <p class="text-sm max-w-2xl" style="color:var(--muted)">
+        Click any handheld below for exact body vs grip-depth measurements, screen area math, case-fit notes, and a live 1:1 comparison against Nintendo Switch 2.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {HANDHELDS.map((h) => (
+        <a href={`/devices/${h.slug}/`} class="ui-card ui-card-interactive spring-press p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[10px] uppercase font-bold px-2 py-0.5 rounded" style="background:var(--surface-alt);color:var(--muted)">
+                {h.brand} · {h.releaseYear}
+              </span>
+              <span class="font-mono text-xs font-bold" style="color:var(--accent-b)">${h.priceUsd}</span>
+            </div>
+            <h2 class="font-display text-base font-bold" style="color:var(--ink)">{h.name}</h2>
+            <p class="text-xs leading-relaxed" style="color:var(--muted)">{h.tagline}</p>
+          </div>
+          <div class="border-t pt-2.5 font-mono text-[11px] flex items-center justify-between" style="border-color:var(--border);color:var(--ink)">
+            <span>{h.widthMm}×{h.heightMm} mm ({mmToIn(h.widthMm)}")</span>
+            <span>{h.weightG} g ({gToOz(h.weightG)} oz)</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

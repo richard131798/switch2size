@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SizeComparator from '../../components/SizeComparator.astro';
+import { SITE } from '../../config/site';
+import { HANDHELDS, getAllMatchupPairs, getScreenDimensionsMm, mmToIn, gToOz, type HandheldSpec } from '../../data/handhelds';
+
+export function getStaticPaths() {
+  return HANDHELDS.map((device) => ({
+    params: { slug: device.slug },
+    props: { device },
+  }));
+}
+
+interface Props {
+  device: HandheldSpec;
+}
+
+const { device } = Astro.props;
+const scr = getScreenDimensionsMm(device);
+const compareAgainst = device.slug === 'switch-2' ? 'steam-deck-oled' : 'switch-2';
+const matchups = getAllMatchupPairs().filter((p) => p.aSlug === device.slug || p.bSlug === device.slug);
+const aff = SITE.defaultAffiliates.find((x) => x.slug === device.affiliateSlug) || SITE.defaultAffiliates[0];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'Devices', item: `${SITE.url}/devices/` },
+    { '@type': 'ListItem', position: 3, name: device.name, item: `${SITE.url}/devices/${device.slug}/` },
+  ],
+};
+const rawDevTitle = `${device.shortName} Dimensions & Weight (mm/in)`;
+const devTitle = rawDevTitle.length <= 39 ? rawDevTitle : `${device.shortName} Size & Weight`;
+---
+
+<BaseLayout
+  title={devTitle}
+  description={`${device.name} exact physical size: ${device.widthMm} × ${device.heightMm} × ${device.bodyThickMm} mm (${device.maxThickMm} mm max depth), ${device.weightG} g, ${device.screenIn}" ${device.panelType}. Compare 1:1 against Switch 2.`}
+  pageType="device"
+  hideNextSteps={true}
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 py-6 space-y-8">
+    <div class="space-y-2">
+      <nav aria-label="Breadcrumb" class="font-mono text-xs flex items-center gap-2" style="color:var(--muted)">
+        <a href="/" class="hover:underline">Home</a>
+        <span>/</span>
+        <a href="/devices/" class="hover:underline">Devices</a>
+        <span>/</span>
+        <span style="color:var(--ink)">{device.shortName}</span>
+      </nav>
+      <h1 class="font-display text-2xl sm:text-4xl font-bold" style="color:var(--ink)">
+        {device.name} Dimensions &amp; Weight
+      </h1>
+      <p class="text-sm sm:text-base max-w-3xl" style="color:var(--muted)">
+        {device.tagline}
+      </p>
+    </div>
+
+    <!-- Spec Summary Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="ui-card p-3.5">
+        <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Width × Height</div>
+        <div class="font-mono text-base font-extrabold mt-1" style="color:var(--ink)">{device.widthMm} × {device.heightMm} mm</div>
+        <div class="font-mono text-[11px]" style="color:var(--muted)">{mmToIn(device.widthMm)}" × {mmToIn(device.heightMm)}"</div>
+      </div>
+      <div class="ui-card p-3.5">
+        <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Body / Max Depth</div>
+        <div class="font-mono text-base font-extrabold mt-1" style="color:var(--ink)">{device.bodyThickMm} / {device.maxThickMm} mm</div>
+        <div class="font-mono text-[11px]" style="color:var(--muted)">{mmToIn(device.bodyThickMm)}" / {mmToIn(device.maxThickMm)}"</div>
+      </div>
+      <div class="ui-card p-3.5">
+        <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Weight</div>
+        <div class="font-mono text-base font-extrabold mt-1" style="color:var(--ink)">{device.weightG} g</div>
+        <div class="font-mono text-[11px]" style="color:var(--muted)">{gToOz(device.weightG)} oz</div>
+      </div>
+      <div class="ui-card p-3.5">
+        <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Display</div>
+        <div class="font-mono text-base font-extrabold mt-1" style="color:var(--ink)">{device.screenIn}" {device.refreshHz}Hz</div>
+        <div class="font-mono text-[11px]" style="color:var(--muted)">{scr.areaCm2} cm² · {device.resolution}</div>
+      </div>
+    </div>
+
+    <!-- Pre-loaded 1:1 Comparator -->
+    <SizeComparator initialA={device.slug} initialB={compareAgainst} compact={true} />
+
+    <!-- Practical Carry Notes + Case Pick -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="ui-card p-5 space-y-2.5">
+        <h2 class="font-display text-lg font-bold" style="color:var(--ink)">Carry &amp; Case Fit Notes</h2>
+        <p class="text-sm leading-relaxed" style="color:var(--muted)">{device.caseFitNote}</p>
+        <p class="text-xs leading-relaxed" style="color:var(--muted)"><strong style="color:var(--ink)">Best For:</strong> {device.bestFor}</p>
+        <p class="text-xs leading-relaxed" style="color:var(--muted)"><strong style="color:var(--ink)">Skip If:</strong> {device.skipIf}</p>
+      </div>
+      <div class="ui-card p-5 flex flex-col justify-between gap-3">
+        <div class="space-y-1.5">
+          <span class="font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded" style="background:var(--surface-alt);color:var(--accent-b)">Matched Case ({aff.priceHint})</span>
+          <h3 class="font-display text-base font-bold" style="color:var(--ink)">{aff.name}</h3>
+          <p class="text-xs leading-relaxed" style="color:var(--muted)">{aff.desc}</p>
+        </div>
+        <div class="space-y-1">
+          <a
+            href={`/api/go?p=${aff.slug}&pos=device_${device.slug}`}
+            rel="sponsored nofollow noopener"
+            target="_blank"
+            class="ui-btn-primary spring-press inline-flex items-center justify-center px-3.5 py-2 text-xs font-bold"
+          >
+            {aff.ctaLabel}
+          </a>
+          <p class="text-[10px]" style="color:var(--muted)">Affiliate link — we may earn a commission at no extra cost.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Matchups for this device -->
+    {matchups.length > 0 && (
+      <section class="space-y-3">
+        <h2 class="font-display text-lg font-bold" style="color:var(--ink)">
+          {device.shortName} Size Matchups
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {matchups.map((m) => (
+            <a href={`/vs/${m.pairSlug}/`} class="ui-card ui-card-interactive p-3.5 flex items-center justify-between text-xs sm:text-sm font-semibold">
+              <span style="color:var(--ink)">{m.a.shortName} vs {m.b.shortName}</span>
+              <span style="color:var(--accent-b)">→</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

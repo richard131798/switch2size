@@ -1,0 +1,258 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SizeComparator from '../components/SizeComparator.astro';
+import { SITE } from '../config/site';
+import { HANDHELDS, getAllMatchupPairs, mmToIn, gToOz } from '../data/handhelds';
+
+const allPairs = getAllMatchupPairs();
+const switch2Pairs = allPairs.filter((p) => p.aSlug === 'switch-2');
+const crossPairs = allPairs.filter((p) => p.aSlug !== 'switch-2').slice(0, 8);
+
+const faqs = [
+  {
+    q: 'How big is the Nintendo Switch 2 compared to the original Switch OLED?',
+    a: 'Nintendo Switch 2 measures 271.8 × 115.6 × 13.9 mm (31.4 mm including analog sticks) and weighs 534 g. Compared to Switch OLED (242 × 102 × 13.9 mm, 420 g), Switch 2 is 29.8 mm (1.17") wider, 13.6 mm taller, 114 g heavier, and keeps the exact same 13.9 mm flat chassis thickness while jumping from a 7.0" to a 7.9" display (+27% screen area).',
+  },
+  {
+    q: 'Is Nintendo Switch 2 bigger or smaller than the Steam Deck OLED?',
+    a: 'Switch 2 is noticeably smaller and lighter than Steam Deck OLED. Switch 2 is 26.2 mm narrower (271.8 mm vs 298 mm), 17.6 mm thinner at the grips (31.4 mm vs 49 mm), and 106 g lighter (534 g vs 640 g), yet packs a slightly larger 7.9-inch 16:9 screen versus Steam Deck OLED’s 7.4-inch 16:10 display.',
+  },
+  {
+    q: 'Will my old Nintendo Switch OLED carrying case fit the Switch 2?',
+    a: 'No. Standard Switch OLED cases are molded for a 242 mm console and are roughly 30 mm too short for the 271.8 mm Switch 2. You need a dedicated 280+ mm Switch 2 case or a slim 8-inch handheld pouch.',
+  },
+  {
+    q: 'How accurate is the Switch2Size 1:1 visual comparison?',
+    a: 'Every console outline, display rectangle, thickness profile, and real-world scale reference (ISO credit card, iPhone 16 Pro, US dollar bill) is computed directly from official millimeter dimensions using a unified pixel-per-millimeter scale factor.',
+  },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Switch2Size — 1:1 Handheld Console Size Comparator',
+    url: SITE.url,
+    applicationCategory: 'UtilityApplication',
+    operatingSystem: 'Web',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: SITE.description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BaseLayout
+  title="Nintendo Switch 2 Size Comparison (1:1 Scale)"
+  description="Compare Nintendo Switch 2 dimensions side-by-side and in X-Ray overlay against Steam Deck OLED, Switch OLED, Switch Lite, ROG Ally X, Legion Go, and PS Portal."
+  pageType="home"
+  hideNextSteps={true}
+  jsonLd={jsonLd}
+>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 py-5 sm:py-7 space-y-10">
+    <!-- Above-the-fold Hero + Instant 1:1 Comparator -->
+    <div class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div class="space-y-1">
+          <p class="font-mono text-[11px] font-bold uppercase tracking-wider" style="color:var(--accent)">
+            2026 Verified Millimeter Scale · 18 Handhelds
+          </p>
+          <h1 class="font-display text-2xl sm:text-4xl font-bold tracking-tight leading-tight" style="color:var(--ink)">
+            Nintendo Switch 2 Size Comparison
+          </h1>
+        </div>
+        <p class="text-xs sm:text-sm max-w-md" style="color:var(--muted)">
+          Exact 1:1 visual scale, X-Ray overlay, top-down grip thickness, and weight comparison — zero signup, runs locally in your browser.
+        </p>
+      </div>
+
+      <SizeComparator initialA="switch-2" initialB="steam-deck-oled" />
+    </div>
+
+    <!-- Popular Switch 2 Matchups Grid -->
+    <section data-track-sec="popular-matchups" class="space-y-4">
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold" style="color:var(--ink)">
+            Nintendo Switch 2 Size Matchups
+          </h2>
+          <p class="text-xs sm:text-sm mt-0.5" style="color:var(--muted)">
+            Direct dimension breakdowns, bag-fit verdicts, and who should skip each console.
+          </p>
+        </div>
+        <a href="/vs/" class="text-xs font-mono font-bold hover:underline shrink-0" style="color:var(--accent-b)">
+          All {allPairs.length} matchups →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {switch2Pairs.slice(0, 9).map((p) => (
+          <a
+            href={`/vs/${p.pairSlug}/`}
+            class="ui-card ui-card-interactive spring-press p-4 flex flex-col justify-between gap-2"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display text-sm sm:text-base font-bold" style="color:var(--ink)">
+                  Switch 2 vs {p.b.shortName}
+                </span>
+                <span class="font-mono text-[10px] px-1.5 py-0.5 rounded" style="background:var(--surface-alt);color:var(--muted)">
+                  {p.b.screenIn}"
+                </span>
+              </div>
+              <p class="font-mono text-[11px] mt-1.5" style="color:var(--muted)">
+                Width: 271.8 vs {p.b.widthMm} mm · Weight: 534 vs {p.b.weightG} g
+              </p>
+            </div>
+            <span class="text-xs font-semibold" style="color:var(--accent-b)">
+              Compare 1:1 →
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- Complete 18-Handheld Dimension Reference Table -->
+    <section data-track-sec="master-table" class="space-y-4">
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold" style="color:var(--ink)">
+            Complete Handheld Dimensions &amp; Weight Chart
+          </h2>
+          <p class="text-xs sm:text-sm mt-0.5" style="color:var(--muted)">
+            All 18 handhelds sorted with official millimeter / inch dimensions, body thickness, max grip depth, and weight.
+          </p>
+        </div>
+        <a href="/devices/" class="text-xs font-mono font-bold hover:underline shrink-0" style="color:var(--accent-b)">
+          Browse all devices →
+        </a>
+      </div>
+
+      <div class="ui-card overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm border-collapse">
+          <thead>
+            <tr class="border-b font-mono text-[11px] uppercase" style="border-color:var(--border);background:var(--surface-alt);color:var(--muted)">
+              <th class="px-3 py-2.5">Console</th>
+              <th class="px-3 py-2.5">Width × Height</th>
+              <th class="px-3 py-2.5">Body / Max Depth</th>
+              <th class="px-3 py-2.5">Weight</th>
+              <th class="px-3 py-2.5">Screen</th>
+              <th class="px-3 py-2.5 text-right">Compare</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color:var(--border)">
+            {HANDHELDS.map((h) => (
+              <tr>
+                <td class="px-3 py-2.5 font-semibold whitespace-nowrap">
+                  <a href={`/devices/${h.slug}/`} class="hover:underline" style="color:var(--ink)">
+                    {h.name}
+                  </a>
+                </td>
+                <td class="px-3 py-2.5 font-mono whitespace-nowrap" style="color:var(--ink)">
+                  {h.widthMm} × {h.heightMm} mm <span class="text-[11px]" style="color:var(--muted)">({mmToIn(h.widthMm)}×{mmToIn(h.heightMm)}")</span>
+                </td>
+                <td class="px-3 py-2.5 font-mono whitespace-nowrap" style="color:var(--muted)">
+                  {h.bodyThickMm} / {h.maxThickMm} mm
+                </td>
+                <td class="px-3 py-2.5 font-mono whitespace-nowrap" style="color:var(--ink)">
+                  {h.weightG} g <span class="text-[11px]" style="color:var(--muted)">({gToOz(h.weightG)} oz)</span>
+                </td>
+                <td class="px-3 py-2.5 font-mono whitespace-nowrap" style="color:var(--muted)">
+                  {h.screenIn}" {h.panelType}
+                </td>
+                <td class="px-3 py-2.5 text-right whitespace-nowrap">
+                  {h.slug !== 'switch-2' ? (
+                    <a href={`/vs/switch-2-vs-${h.slug}/`} class="text-xs font-semibold hover:underline" style="color:var(--accent-b)">
+                      vs Switch 2 →
+                    </a>
+                  ) : (
+                    <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded" style="background:color-mix(in srgb, var(--accent) 16%, transparent);color:var(--accent)">
+                      BASELINE
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Carrying Case & Protection Picks (Contextual Affiliate Block) -->
+    <section data-track-sec="gear-picks" class="space-y-3">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="font-display text-xl font-bold" style="color:var(--ink)">
+          Exact-Fit Carrying Cases by Console Size
+        </h2>
+        <span class="font-mono text-[11px]" style="color:var(--muted)">
+          Disclosure: Affiliate links may earn a commission at no extra cost.
+        </span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {SITE.defaultAffiliates.slice(0, 3).map((aff) => (
+          <div class="ui-card p-4 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[10px] font-bold uppercase px-2 py-0.5 rounded" style="background:var(--surface-alt);color:var(--accent-b)">
+                  {aff.bestFor}
+                </span>
+                <span class="font-mono text-xs font-bold" style="color:var(--muted)">{aff.priceHint}</span>
+              </div>
+              <h3 class="font-display text-sm font-bold" style="color:var(--ink)">{aff.name}</h3>
+              <p class="text-xs leading-relaxed" style="color:var(--muted)">{aff.desc}</p>
+            </div>
+            <a
+              href={`/api/go?p=${aff.slug}&pos=home_cases`}
+              rel="sponsored nofollow noopener"
+              target="_blank"
+              class="ui-btn-primary spring-press inline-flex items-center justify-center px-3 py-2 text-xs font-bold"
+            >
+              {aff.ctaLabel}
+            </a>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Cross-Handheld Matchups Strip -->
+    <section data-track-sec="cross-matchups" class="space-y-3">
+      <h2 class="font-display text-lg font-bold" style="color:var(--ink)">
+        Popular PC &amp; Retro Handheld Comparisons
+      </h2>
+      <div class="flex flex-wrap gap-2">
+        {crossPairs.map((p) => (
+          <a
+            href={`/vs/${p.pairSlug}/`}
+            class="rounded-lg border px-3 py-1.5 text-xs font-semibold hover:underline"
+            style="border-color:var(--border);background:var(--surface);color:var(--ink)"
+          >
+            {p.a.shortName} vs {p.b.shortName}
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section data-track-sec="faq" class="space-y-3">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">
+        Switch 2 Size FAQ
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {faqs.map((f) => (
+          <div class="ui-card p-4 space-y-1.5">
+            <h3 class="font-display text-sm font-bold" style="color:var(--ink)">{f.q}</h3>
+            <p class="text-xs sm:text-sm leading-relaxed" style="color:var(--muted)">{f.a}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

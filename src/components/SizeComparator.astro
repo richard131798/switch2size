@@ -1,0 +1,836 @@
+---
+import { HANDHELDS, REFERENCE_OBJECTS, HERO_QUICK_PAIRS, type HandheldSpec } from '../data/handhelds';
+
+interface Props {
+  initialA?: string;
+  initialB?: string;
+  compact?: boolean;
+}
+
+const {
+  initialA = 'switch-2',
+  initialB = 'steam-deck-oled',
+  compact = false,
+} = Astro.props;
+
+const serializedHandhelds = JSON.stringify(HANDHELDS);
+const serializedRefs = JSON.stringify(REFERENCE_OBJECTS);
+---
+
+<section
+  id="compare"
+  data-track-sec="size-comparator"
+  class="ui-card overflow-hidden"
+>
+  <!-- Top Controls Bar -->
+  <div class="border-b p-3 sm:p-4 space-y-3" style="border-color:var(--border);background:var(--surface-alt)">
+    {!compact && (
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="font-mono text-[10px] uppercase tracking-wider font-bold mr-1" style="color:var(--muted)">Quick Pick:</span>
+        {HERO_QUICK_PAIRS.map((p) => (
+          <button
+            type="button"
+            class="s2s-quick-pill spring-press rounded-full border px-2.5 py-1 text-[11px] font-semibold cursor-pointer"
+            data-a={p.a}
+            data-b={p.b}
+            style="border-color:var(--border);background:var(--surface);color:var(--ink)"
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+    )}
+
+    <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-2 items-end">
+      <label class="block">
+        <span class="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase mb-1" style="color:var(--accent)">
+          <span class="inline-block h-2.5 w-2.5 rounded-full" style="background:var(--accent)"></span>
+          Console A
+        </span>
+        <select
+          id="s2s-select-a"
+          name="console_a"
+          class="w-full rounded-lg border px-3 py-2 text-sm font-semibold focus:outline-none"
+          style="border-color:var(--border);background:var(--surface);color:var(--ink)"
+        >
+          {HANDHELDS.map((h: HandheldSpec) => (
+            <option value={h.slug} selected={h.slug === initialA}>
+              {h.name} ({h.screenIn}" · {h.weightG}g)
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <button
+        type="button"
+        id="s2s-swap-btn"
+        title="Swap Console A and Console B"
+        aria-label="Swap Console A and Console B"
+        class="spring-press h-[38px] px-3 rounded-lg border font-mono text-sm font-bold cursor-pointer self-end"
+        style="border-color:var(--border);background:var(--surface);color:var(--ink)"
+      >
+        ⇄
+      </button>
+
+      <label class="block">
+        <span class="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase mb-1" style="color:var(--accent-b)">
+          <span class="inline-block h-2.5 w-2.5 rounded-full" style="background:var(--accent-b)"></span>
+          Console B
+        </span>
+        <select
+          id="s2s-select-b"
+          name="console_b"
+          class="w-full rounded-lg border px-3 py-2 text-sm font-semibold focus:outline-none"
+          style="border-color:var(--border);background:var(--surface);color:var(--ink)"
+        >
+          {HANDHELDS.map((h: HandheldSpec) => (
+            <option value={h.slug} selected={h.slug === initialB}>
+              {h.name} ({h.screenIn}" · {h.weightG}g)
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+
+    <!-- Mode Tabs + Units + Reference Object -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+      <div class="inline-flex rounded-lg border p-0.5" style="border-color:var(--border);background:var(--surface)" role="tablist">
+        <button type="button" data-mode="side" role="tab" aria-selected="true" class="s2s-mode-btn rounded-md px-2.5 py-1 text-xs font-bold cursor-pointer">
+          Side-by-Side
+        </button>
+        <button type="button" data-mode="overlay" role="tab" aria-selected="false" class="s2s-mode-btn rounded-md px-2.5 py-1 text-xs font-bold cursor-pointer">
+          X-Ray Overlay
+        </button>
+        <button type="button" data-mode="thickness" role="tab" aria-selected="false" class="s2s-mode-btn rounded-md px-2.5 py-1 text-xs font-bold cursor-pointer">
+          Thickness &amp; Weight
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="inline-flex items-center gap-1.5 text-xs" style="color:var(--muted)">
+          <span class="font-mono text-[11px]">Scale Ref:</span>
+          <select
+            id="s2s-ref-select"
+            name="scale_reference"
+            class="rounded-md border px-2 py-1 text-xs font-semibold"
+            style="border-color:var(--border);background:var(--surface);color:var(--ink)"
+          >
+            {REFERENCE_OBJECTS.map((r) => (
+              <option value={r.id}>{r.name}</option>
+            ))}
+          </select>
+        </label>
+
+        <div class="inline-flex rounded-md border p-0.5 font-mono text-[11px]" style="border-color:var(--border);background:var(--surface)">
+          <button type="button" data-unit="mm" class="s2s-unit-btn rounded px-2 py-0.5 font-bold cursor-pointer">mm / g</button>
+          <button type="button" data-unit="in" class="s2s-unit-btn rounded px-2 py-0.5 font-bold cursor-pointer">in / oz</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlay-only Controls -->
+    <div id="s2s-overlay-controls" class="hidden flex-wrap items-center justify-between gap-3 rounded-lg border px-3 py-2 text-xs" style="border-color:var(--border);background:var(--surface)">
+      <label class="flex items-center gap-2 flex-1 min-w-[180px]">
+        <span class="font-mono text-[11px] font-bold" style="color:var(--muted)">Console A Opacity:</span>
+        <input id="s2s-opacity" name="overlay_opacity" type="range" min="15" max="95" value="65" class="flex-1 accent-red-600 cursor-pointer" />
+        <span id="s2s-opacity-val" class="font-mono text-[11px] font-bold w-8 text-right">65%</span>
+      </label>
+      <div class="inline-flex items-center gap-1 font-mono text-[11px]">
+        <span style="color:var(--muted)">Align:</span>
+        <button type="button" data-align="center" class="s2s-align-btn rounded border px-2 py-0.5 font-bold cursor-pointer">Center</button>
+        <button type="button" data-align="bottom-left" class="s2s-align-btn rounded border px-2 py-0.5 font-bold cursor-pointer">Bottom-Left</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1:1 Interactive Blueprint Stage -->
+  <div class="blueprint-grid relative p-3 sm:p-5">
+    <div id="s2s-stage-wrap" class="w-full overflow-x-auto">
+      <svg
+        id="s2s-svg"
+        viewBox="0 0 800 320"
+        class="mx-auto block w-full max-w-[780px] h-auto select-none"
+        role="img"
+        aria-label="1:1 proportional handheld console size comparison diagram"
+      ></svg>
+    </div>
+
+    <!-- Live Verdict Banner -->
+    <div id="s2s-verdict" class="mt-3 rounded-lg border px-3.5 py-2.5 text-xs sm:text-sm font-semibold leading-snug" style="border-color:var(--border);background:color-mix(in srgb, var(--surface) 92%, transparent);color:var(--ink)">
+      Loading 1:1 millimeter comparison…
+    </div>
+  </div>
+
+  <!-- Delta KPI Strip -->
+  <div id="s2s-deltas" class="grid grid-cols-2 sm:grid-cols-5 border-t divide-y sm:divide-y-0 sm:divide-x text-center" style="border-color:var(--border);background:var(--surface)">
+    <div class="p-2.5">
+      <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Width Δ</div>
+      <div id="s2s-d-width" class="font-mono text-sm font-extrabold mt-0.5">—</div>
+    </div>
+    <div class="p-2.5">
+      <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Height Δ</div>
+      <div id="s2s-d-height" class="font-mono text-sm font-extrabold mt-0.5">—</div>
+    </div>
+    <div class="p-2.5">
+      <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Max Depth Δ</div>
+      <div id="s2s-d-thick" class="font-mono text-sm font-extrabold mt-0.5">—</div>
+    </div>
+    <div class="p-2.5">
+      <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Weight Δ</div>
+      <div id="s2s-d-weight" class="font-mono text-sm font-extrabold mt-0.5">—</div>
+    </div>
+    <div class="p-2.5 col-span-2 sm:col-span-1">
+      <div class="font-mono text-[10px] uppercase" style="color:var(--muted)">Screen Area Δ</div>
+      <div id="s2s-d-screen" class="font-mono text-sm font-extrabold mt-0.5">—</div>
+    </div>
+  </div>
+
+  <!-- Action Toolbar: Export PNG, Share Link, Embed -->
+  <div class="flex flex-wrap items-center justify-between gap-2 border-t px-3 sm:px-4 py-3" style="border-color:var(--border);background:var(--surface-alt)">
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        id="s2s-export-png"
+        class="ui-btn-primary spring-press inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold cursor-pointer"
+      >
+        ↓ Export PNG Card
+      </button>
+      <button
+        type="button"
+        id="s2s-copy-link"
+        class="spring-press inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold cursor-pointer"
+        style="border-color:var(--border);background:var(--surface);color:var(--ink)"
+      >
+        ⧉ Copy Share Link
+      </button>
+      <button
+        type="button"
+        id="s2s-copy-reddit"
+        class="spring-press inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold cursor-pointer"
+        style="border-color:var(--border);background:var(--surface);color:var(--ink)"
+      >
+        ▤ Copy Reddit Table
+      </button>
+      <button
+        type="button"
+        id="s2s-copy-embed"
+        class="spring-press inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer"
+        style="border-color:var(--border);background:var(--surface);color:var(--muted)"
+      >
+        &lt;/&gt; Embed
+      </button>
+    </div>
+    <a
+      id="s2s-full-matchup-link"
+      href="/vs/switch-2-vs-steam-deck-oled/"
+      class="text-xs font-semibold hover:underline"
+      style="color:var(--accent-b)"
+    >
+      Open full matchup report →
+    </a>
+  </div>
+
+  <!-- Live Spec Comparison Table -->
+  <div class="overflow-x-auto border-t" style="border-color:var(--border)">
+    <table class="w-full text-left text-xs sm:text-sm border-collapse">
+      <thead>
+        <tr class="border-b font-mono text-[11px] uppercase" style="border-color:var(--border);background:var(--surface-alt);color:var(--muted)">
+          <th class="px-3 sm:px-4 py-2.5">Spec</th>
+          <th id="s2s-th-a" class="px-3 sm:px-4 py-2.5" style="color:var(--accent)">Console A</th>
+          <th id="s2s-th-b" class="px-3 sm:px-4 py-2.5" style="color:var(--accent-b)">Console B</th>
+        </tr>
+      </thead>
+      <tbody id="s2s-spec-tbody" class="divide-y" style="border-color:var(--border)"></tbody>
+    </table>
+  </div>
+
+  <script id="s2s-data-handhelds" type="application/json" set:html={serializedHandhelds} />
+  <script id="s2s-data-refs" type="application/json" set:html={serializedRefs} />
+</section>
+
+<script>
+  import { safeCopyText } from '../lib/checkout-client';
+
+  interface Handheld {
+    slug: string;
+    name: string;
+    shortName: string;
+    brand: string;
+    releaseYear: number;
+    widthMm: number;
+    heightMm: number;
+    bodyThickMm: number;
+    maxThickMm: number;
+    weightG: number;
+    screenIn: number;
+    aspectRatio: string;
+    resolution: string;
+    refreshHz: number;
+    panelType: string;
+    batteryWh: number;
+    priceUsd: number;
+    formFactor: string;
+    cornerRadiusMm: number;
+    accentHex: string;
+    caseFitNote: string;
+  }
+
+  interface RefObj {
+    id: string;
+    name: string;
+    widthMm: number;
+    heightMm: number;
+    thickMm: number;
+    weightG: number;
+  }
+
+  const handheldsEl = document.getElementById('s2s-data-handhelds');
+  const refsEl = document.getElementById('s2s-data-refs');
+  if (handheldsEl && refsEl) {
+    const HANDHELDS: Handheld[] = JSON.parse(handheldsEl.textContent || '[]');
+    const REFS: RefObj[] = JSON.parse(refsEl.textContent || '[]');
+    const bySlug = new Map(HANDHELDS.map((h) => [h.slug, h]));
+    const refById = new Map(REFS.map((r) => [r.id, r]));
+
+    const selA = document.getElementById('s2s-select-a') as HTMLSelectElement;
+    const selB = document.getElementById('s2s-select-b') as HTMLSelectElement;
+    const swapBtn = document.getElementById('s2s-swap-btn') as HTMLButtonElement;
+    const refSel = document.getElementById('s2s-ref-select') as HTMLSelectElement;
+    const svgEl = document.getElementById('s2s-svg') as unknown as SVGSVGElement;
+    const overlayControls = document.getElementById('s2s-overlay-controls') as HTMLElement;
+    const opacityInput = document.getElementById('s2s-opacity') as HTMLInputElement;
+    const opacityVal = document.getElementById('s2s-opacity-val') as HTMLElement;
+    const verdictEl = document.getElementById('s2s-verdict') as HTMLElement;
+    const tbody = document.getElementById('s2s-spec-tbody') as HTMLElement;
+    const thA = document.getElementById('s2s-th-a') as HTMLElement;
+    const thB = document.getElementById('s2s-th-b') as HTMLElement;
+    const matchupLink = document.getElementById('s2s-full-matchup-link') as HTMLAnchorElement;
+    const exportBtn = document.getElementById('s2s-export-png') as HTMLButtonElement;
+    const copyLinkBtn = document.getElementById('s2s-copy-link') as HTMLButtonElement;
+    const copyRedditBtn = document.getElementById('s2s-copy-reddit') as HTMLButtonElement;
+    const copyEmbedBtn = document.getElementById('s2s-copy-embed') as HTMLButtonElement;
+
+    const state = {
+      a: selA.value || 'switch-2',
+      b: selB.value || 'steam-deck-oled',
+      mode: 'side' as 'side' | 'overlay' | 'thickness',
+      unit: 'mm' as 'mm' | 'in',
+      refId: 'none',
+      opacity: 65,
+      align: 'center' as 'center' | 'bottom-left',
+    };
+
+    // Hydrate from URL params if present
+    try {
+      const sp = new URLSearchParams(location.search);
+      if (sp.get('a') && bySlug.has(sp.get('a')!)) state.a = sp.get('a')!;
+      if (sp.get('b') && bySlug.has(sp.get('b')!)) state.b = sp.get('b')!;
+      const m = sp.get('mode');
+      if (m === 'side' || m === 'overlay' || m === 'thickness') state.mode = m;
+      const u = sp.get('unit');
+      if (u === 'mm' || u === 'in') state.unit = u;
+      if (sp.get('ref') && refById.has(sp.get('ref')!)) state.refId = sp.get('ref')!;
+    } catch {}
+
+    selA.value = state.a;
+    selB.value = state.b;
+    refSel.value = state.refId;
+
+    let trackedOnce = false;
+    function markUsed() {
+      if (trackedOnce) return;
+      trackedOnce = true;
+      try {
+        fetch('/api/track', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event: 'preview', page: location.pathname, meta: `${state.a}_vs_${state.b}` }),
+        }).catch(() => {});
+      } catch {}
+    }
+
+    function fmtLen(mm: number): string {
+      return state.unit === 'mm' ? `${mm.toFixed(1)} mm` : `${(mm / 25.4).toFixed(2)}"`;
+    }
+
+    function fmtWt(g: number): string {
+      return state.unit === 'mm' ? `${g} g` : `${(g / 28.3495).toFixed(1)} oz`;
+    }
+
+    function fmtDeltaLen(diffMm: number): string {
+      const sign = diffMm > 0 ? '+' : '';
+      if (state.unit === 'mm') return `${sign}${diffMm.toFixed(1)} mm`;
+      return `${sign}${(diffMm / 25.4).toFixed(2)}"`;
+    }
+
+    function fmtDeltaWt(diffG: number): string {
+      const sign = diffG > 0 ? '+' : '';
+      if (state.unit === 'mm') return `${sign}${diffG} g`;
+      return `${sign}${(diffG / 28.3495).toFixed(1)} oz`;
+    }
+
+    function screenDims(h: Handheld) {
+      const [aw, ah] = h.aspectRatio.split(':').map(Number);
+      const diagMm = h.screenIn * 25.4;
+      const k = diagMm / Math.hypot(aw, ah);
+      const wMm = aw * k;
+      const hMm = ah * k;
+      return { wMm, hMm, areaCm2: (wMm * hMm) / 100 };
+    }
+
+    function drawConsoleSvg(
+      h: Handheld,
+      x: number,
+      y: number,
+      scale: number,
+      strokeColor: string,
+      fillColor: string,
+      opacity: number,
+      showLabel: boolean
+    ): string {
+      const w = h.widthMm * scale;
+      const ht = h.heightMm * scale;
+      const r = Math.min(h.cornerRadiusMm * scale, ht * 0.45);
+      const scr = screenDims(h);
+      const sw = Math.min(scr.wMm * scale, w * 0.84);
+      const sh = Math.min(scr.hMm * scale, ht * 0.84);
+      const sx = x + (w - sw) / 2;
+      const sy = h.formFactor === 'vertical' ? y + ht * 0.08 : y + (ht - sh) / 2;
+
+      const sideW = Math.max(0, (w - sw) / 2);
+      const stickR = Math.max(3.5, Math.min(8 * scale, sideW * 0.24));
+      const dpadSize = stickR * 1.6;
+
+      let details = '';
+      if (h.formFactor === 'joycon') {
+        // Joy-Con seam lines
+        details += `<line x1="${(sx - 4).toFixed(1)}" y1="${y.toFixed(1)}" x2="${(sx - 4).toFixed(1)}" y2="${(y + ht).toFixed(1)}" stroke="${strokeColor}" stroke-width="1" stroke-dasharray="3,2" opacity="0.65" />`;
+        details += `<line x1="${(sx + sw + 4).toFixed(1)}" y1="${y.toFixed(1)}" x2="${(sx + sw + 4).toFixed(1)}" y2="${(y + ht).toFixed(1)}" stroke="${strokeColor}" stroke-width="1" stroke-dasharray="3,2" opacity="0.65" />`;
+      }
+      if (h.formFactor === 'clamshell') {
+        // Hinge line
+        const hy = y + ht * 0.5;
+        details += `<line x1="${x.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${(x + w).toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${strokeColor}" stroke-width="1.5" opacity="0.7" />`;
+      }
+      if (h.formFactor !== 'vertical' && h.formFactor !== 'clamshell' && sideW > 12) {
+        const lx = x + sideW * 0.5;
+        const rx = x + w - sideW * 0.5;
+        // Left & right analog sticks
+        details += `<circle cx="${lx.toFixed(1)}" cy="${(y + ht * 0.34).toFixed(1)}" r="${stickR.toFixed(1)}" fill="none" stroke="${strokeColor}" stroke-width="1.2" opacity="0.75" />`;
+        details += `<circle cx="${rx.toFixed(1)}" cy="${(y + ht * 0.62).toFixed(1)}" r="${stickR.toFixed(1)}" fill="none" stroke="${strokeColor}" stroke-width="1.2" opacity="0.75" />`;
+        // D-pad & ABXY hints
+        details += `<rect x="${(lx - dpadSize * 0.5).toFixed(1)}" y="${(y + ht * 0.62 - dpadSize * 0.5).toFixed(1)}" width="${dpadSize.toFixed(1)}" height="${dpadSize.toFixed(1)}" rx="2" fill="none" stroke="${strokeColor}" stroke-width="1" opacity="0.55" />`;
+        details += `<circle cx="${rx.toFixed(1)}" cy="${(y + ht * 0.34).toFixed(1)}" r="${(stickR * 0.85).toFixed(1)}" fill="none" stroke="${strokeColor}" stroke-width="1" stroke-dasharray="2,2" opacity="0.55" />`;
+      }
+
+      const screenRect = `<rect x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" width="${sw.toFixed(1)}" height="${sh.toFixed(1)}" rx="3" fill="${strokeColor}" fill-opacity="0.12" stroke="${strokeColor}" stroke-width="1.2" stroke-opacity="0.75" />`;
+      const screenLabel = showLabel
+        ? `<text x="${(sx + sw / 2).toFixed(1)}" y="${(sy + sh / 2 - 4).toFixed(1)}" text-anchor="middle" fill="currentColor" font-family="var(--font-mono)" font-size="11" font-weight="700">${h.screenIn}" ${h.panelType.split(' ').pop()}</text>
+           <text x="${(sx + sw / 2).toFixed(1)}" y="${(sy + sh / 2 + 11).toFixed(1)}" text-anchor="middle" fill="currentColor" opacity="0.7" font-family="var(--font-mono)" font-size="9.5">${h.resolution} · ${h.refreshHz}Hz</text>`
+        : '';
+
+      return `
+        <g opacity="${opacity}">
+          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${ht.toFixed(1)}" rx="${r.toFixed(1)}" fill="${fillColor}" fill-opacity="0.22" stroke="${strokeColor}" stroke-width="2.2" />
+          ${screenRect}
+          ${details}
+          ${screenLabel}
+        </g>
+      `;
+    }
+
+    function renderSvg(a: Handheld, b: Handheld) {
+      const colorA = 'var(--accent)';
+      const colorB = 'var(--accent-b)';
+      const refObj = refById.get(state.refId);
+
+      if (state.mode === 'side') {
+        const gapMm = 32;
+        const refExtraMm = refObj && refObj.widthMm > 0 ? refObj.widthMm + 24 : 0;
+        const totalWMm = a.widthMm + b.widthMm + gapMm + refExtraMm;
+        const maxHMm = Math.max(a.heightMm, b.heightMm, refObj?.heightMm || 0);
+        const padX = 36;
+        const padTop = 44;
+        const padBottom = 56;
+        const availW = 780 - padX * 2;
+        const availH = 290 - padTop - padBottom;
+        const scale = Math.min(availW / totalWMm, availH / maxHMm, 1.55);
+
+        const drawnTotalW = totalWMm * scale;
+        const startX = (780 - drawnTotalW) / 2;
+        const baseLineY = padTop + maxHMm * scale;
+
+        const ax = startX;
+        const ay = baseLineY - a.heightMm * scale;
+        const bx = ax + (a.widthMm + gapMm) * scale;
+        const by = baseLineY - b.heightMm * scale;
+
+        let refSvg = '';
+        if (refObj && refObj.widthMm > 0) {
+          const rx = bx + (b.widthMm + 24) * scale;
+          const ry = baseLineY - refObj.heightMm * scale;
+          refSvg = `
+            <g>
+              <rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${(refObj.widthMm * scale).toFixed(1)}" height="${(refObj.heightMm * scale).toFixed(1)}" rx="4" fill="var(--muted)" fill-opacity="0.16" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4,3" />
+              <text x="${(rx + (refObj.widthMm * scale) / 2).toFixed(1)}" y="${(baseLineY + 18).toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-family="var(--font-mono)" font-size="10">${refObj.name.split(' ')[0]}</text>
+              <text x="${(rx + (refObj.widthMm * scale) / 2).toFixed(1)}" y="${(baseLineY + 32).toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-family="var(--font-mono)" font-size="9.5">${fmtLen(refObj.widthMm)}</text>
+            </g>
+          `;
+        }
+
+        const svgHeight = Math.max(250, Math.round(baseLineY + padBottom));
+        svgEl.setAttribute('viewBox', `0 0 780 ${svgHeight}`);
+        svgEl.innerHTML = `
+          ${drawConsoleSvg(a, ax, ay, scale, colorA, colorA, 1, true)}
+          ${drawConsoleSvg(b, bx, by, scale, colorB, colorB, 1, true)}
+          ${refSvg}
+          <!-- Width Callouts -->
+          <text x="${(ax + (a.widthMm * scale) / 2).toFixed(1)}" y="${(ay - 12).toFixed(1)}" text-anchor="middle" fill="${colorA}" font-family="var(--font-display)" font-size="13" font-weight="700">${a.shortName}</text>
+          <text x="${(ax + (a.widthMm * scale) / 2).toFixed(1)}" y="${(baseLineY + 20).toFixed(1)}" text-anchor="middle" fill="currentColor" font-family="var(--font-mono)" font-size="11" font-weight="700">${fmtLen(a.widthMm)} × ${fmtLen(a.heightMm)}</text>
+          <text x="${(ax + (a.widthMm * scale) / 2).toFixed(1)}" y="${(baseLineY + 35).toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-family="var(--font-mono)" font-size="10">${fmtWt(a.weightG)} · ${fmtLen(a.bodyThickMm)} body</text>
+
+          <text x="${(bx + (b.widthMm * scale) / 2).toFixed(1)}" y="${(by - 12).toFixed(1)}" text-anchor="middle" fill="${colorB}" font-family="var(--font-display)" font-size="13" font-weight="700">${b.shortName}</text>
+          <text x="${(bx + (b.widthMm * scale) / 2).toFixed(1)}" y="${(baseLineY + 20).toFixed(1)}" text-anchor="middle" fill="currentColor" font-family="var(--font-mono)" font-size="11" font-weight="700">${fmtLen(b.widthMm)} × ${fmtLen(b.heightMm)}</text>
+          <text x="${(bx + (b.widthMm * scale) / 2).toFixed(1)}" y="${(baseLineY + 35).toFixed(1)}" text-anchor="middle" fill="var(--muted)" font-family="var(--font-mono)" font-size="10">${fmtWt(b.weightG)} · ${fmtLen(b.bodyThickMm)} body</text>
+        `;
+      } else if (state.mode === 'overlay') {
+        const maxWMm = Math.max(a.widthMm, b.widthMm, refObj?.widthMm || 0);
+        const maxHMm = Math.max(a.heightMm, b.heightMm, refObj?.heightMm || 0);
+        const scale = Math.min(620 / maxWMm, 225 / maxHMm, 1.9);
+        const cx = 390;
+        const cy = 152;
+        const boxW = maxWMm * scale;
+        const boxH = maxHMm * scale;
+        const leftEdge = cx - boxW / 2;
+        const bottomEdge = cy + boxH / 2;
+
+        const ax = state.align === 'center' ? cx - (a.widthMm * scale) / 2 : leftEdge;
+        const ay = state.align === 'center' ? cy - (a.heightMm * scale) / 2 : bottomEdge - a.heightMm * scale;
+        const bx = state.align === 'center' ? cx - (b.widthMm * scale) / 2 : leftEdge;
+        const by = state.align === 'center' ? cy - (b.heightMm * scale) / 2 : bottomEdge - b.heightMm * scale;
+
+        let refSvg = '';
+        if (refObj && refObj.widthMm > 0) {
+          const rx = state.align === 'center' ? cx - (refObj.widthMm * scale) / 2 : leftEdge;
+          const ry = state.align === 'center' ? cy - (refObj.heightMm * scale) / 2 : bottomEdge - refObj.heightMm * scale;
+          refSvg = `<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${(refObj.widthMm * scale).toFixed(1)}" height="${(refObj.heightMm * scale).toFixed(1)}" rx="4" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="5,3" />`;
+        }
+
+        svgEl.setAttribute('viewBox', '0 0 780 310');
+        svgEl.innerHTML = `
+          ${drawConsoleSvg(b, bx, by, scale, colorB, colorB, 0.9, false)}
+          ${drawConsoleSvg(a, ax, ay, scale, colorA, colorA, state.opacity / 100, false)}
+          ${refSvg}
+          <!-- Legend -->
+          <rect x="200" y="282" width="12" height="12" rx="3" fill="${colorA}" />
+          <text x="218" y="292" fill="currentColor" font-family="var(--font-mono)" font-size="11" font-weight="700">${a.shortName} (${fmtLen(a.widthMm)} × ${fmtLen(a.heightMm)})</text>
+          <rect x="430" y="282" width="12" height="12" rx="3" fill="${colorB}" />
+          <text x="448" y="292" fill="currentColor" font-family="var(--font-mono)" font-size="11" font-weight="700">${b.shortName} (${fmtLen(b.widthMm)} × ${fmtLen(b.heightMm)})</text>
+        `;
+      } else {
+        // Top-Down Thickness & Weight Scale
+        const maxWMm = Math.max(a.widthMm, b.widthMm);
+        const maxThickMm = Math.max(a.maxThickMm, b.maxThickMm, 50);
+        const scaleW = Math.min(540 / maxWMm, 1.75);
+        const scaleT = Math.min(72 / maxThickMm, 1.5);
+        const startX = 120;
+        const maxWt = Math.max(a.weightG, b.weightG, 900);
+
+        const drawProfile = (h: Handheld, yTop: number, color: string) => {
+          const w = h.widthMm * scaleW;
+          const bodyH = h.bodyThickMm * scaleT;
+          const maxH = h.maxThickMm * scaleT;
+          const stickH = Math.max(0, maxH - bodyH);
+          const barW = Math.round((h.weightG / maxWt) * 320);
+          return `
+            <g>
+              <text x="${startX}" y="${(yTop - 10).toFixed(1)}" fill="${color}" font-family="var(--font-display)" font-size="13" font-weight="700">${h.name}</text>
+              <text x="${(startX + w).toFixed(1)}" y="${(yTop - 10).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-family="var(--font-mono)" font-size="10.5">Body: ${fmtLen(h.bodyThickMm)} · Max w/ grips: ${fmtLen(h.maxThickMm)}</text>
+              <!-- Max grip silhouette -->
+              <rect x="${startX}" y="${yTop.toFixed(1)}" width="${w.toFixed(1)}" height="${maxH.toFixed(1)}" rx="6" fill="${color}" fill-opacity="0.14" stroke="${color}" stroke-width="1.2" stroke-dasharray="4,3" />
+              <!-- Flat chassis body -->
+              <rect x="${startX}" y="${(yTop + stickH * 0.5).toFixed(1)}" width="${w.toFixed(1)}" height="${bodyH.toFixed(1)}" rx="4" fill="${color}" fill-opacity="0.45" stroke="${color}" stroke-width="2" />
+              <!-- Weight bar -->
+              <text x="${startX}" y="${(yTop + maxH + 22).toFixed(1)}" fill="var(--muted)" font-family="var(--font-mono)" font-size="10.5">Weight: ${fmtWt(h.weightG)}</text>
+              <rect x="${startX + 125}" y="${(yTop + maxH + 12).toFixed(1)}" width="320" height="11" rx="5" fill="var(--border)" opacity="0.45" />
+              <rect x="${startX + 125}" y="${(yTop + maxH + 12).toFixed(1)}" width="${barW}" height="11" rx="5" fill="${color}" />
+            </g>
+          `;
+        };
+
+        svgEl.setAttribute('viewBox', '0 0 780 300');
+        svgEl.innerHTML = `
+          ${drawProfile(a, 34, colorA)}
+          ${drawProfile(b, 168, colorB)}
+        `;
+      }
+    }
+
+    function render() {
+      const a = bySlug.get(state.a) || HANDHELDS[0];
+      const b = bySlug.get(state.b) || HANDHELDS[1];
+
+      // Sync active button states
+      document.querySelectorAll('.s2s-mode-btn').forEach((btn) => {
+        const active = (btn as HTMLElement).dataset.mode === state.mode;
+        btn.setAttribute('aria-selected', String(active));
+        (btn as HTMLElement).style.background = active ? 'var(--accent)' : 'transparent';
+        (btn as HTMLElement).style.color = active ? 'var(--accent-ink)' : 'var(--muted)';
+      });
+      document.querySelectorAll('.s2s-unit-btn').forEach((btn) => {
+        const active = (btn as HTMLElement).dataset.unit === state.unit;
+        (btn as HTMLElement).style.background = active ? 'var(--ink)' : 'transparent';
+        (btn as HTMLElement).style.color = active ? 'var(--surface)' : 'var(--muted)';
+      });
+      document.querySelectorAll('.s2s-align-btn').forEach((btn) => {
+        const active = (btn as HTMLElement).dataset.align === state.align;
+        (btn as HTMLElement).style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+        (btn as HTMLElement).style.color = active ? 'var(--accent)' : 'var(--muted)';
+      });
+
+      overlayControls.classList.toggle('hidden', state.mode !== 'overlay');
+      overlayControls.classList.toggle('flex', state.mode === 'overlay');
+      opacityVal.textContent = `${state.opacity}%`;
+
+      renderSvg(a, b);
+
+      // Compute deltas
+      const sA = screenDims(a);
+      const sB = screenDims(b);
+      const dW = a.widthMm - b.widthMm;
+      const dH = a.heightMm - b.heightMm;
+      const dT = a.maxThickMm - b.maxThickMm;
+      const dG = a.weightG - b.weightG;
+      const dScrPct = Math.round(((sA.areaCm2 - sB.areaCm2) / sB.areaCm2) * 100);
+
+      (document.getElementById('s2s-d-width') as HTMLElement).textContent = fmtDeltaLen(dW);
+      (document.getElementById('s2s-d-height') as HTMLElement).textContent = fmtDeltaLen(dH);
+      (document.getElementById('s2s-d-thick') as HTMLElement).textContent = fmtDeltaLen(dT);
+      (document.getElementById('s2s-d-weight') as HTMLElement).textContent = fmtDeltaWt(dG);
+      (document.getElementById('s2s-d-screen') as HTMLElement).textContent = `${dScrPct > 0 ? '+' : ''}${dScrPct}%`;
+
+      const wWord = Math.abs(dW) < 0.2 ? 'the exact same width as' : dW > 0 ? `${fmtLen(Math.abs(dW))} wider than` : `${fmtLen(Math.abs(dW))} narrower than`;
+      const gWord = dG === 0 ? 'identical weight' : dG > 0 ? `${fmtWt(Math.abs(dG))} heavier` : `${fmtWt(Math.abs(dG))} lighter`;
+      const scrWord = dScrPct === 0 ? 'equal screen area' : dScrPct > 0 ? `${Math.abs(dScrPct)}% larger display area` : `${Math.abs(dScrPct)}% smaller display area`;
+
+      verdictEl.textContent = `${a.name} is ${wWord} ${b.name} and ${gWord}, delivering ${scrWord} (${a.screenIn}" vs ${b.screenIn}").`;
+
+      // Update matchup link
+      if (matchupLink) {
+        if (a.slug === 'switch-2' && b.slug !== 'switch-2') {
+          matchupLink.href = `/vs/switch-2-vs-${b.slug}/`;
+          matchupLink.textContent = `Full ${a.shortName} vs ${b.shortName} guide →`;
+          matchupLink.classList.remove('hidden');
+        } else if (b.slug === 'switch-2' && a.slug !== 'switch-2') {
+          matchupLink.href = `/vs/switch-2-vs-${a.slug}/`;
+          matchupLink.textContent = `Full Switch 2 vs ${a.shortName} guide →`;
+          matchupLink.classList.remove('hidden');
+        } else {
+          matchupLink.href = `/vs/`;
+          matchupLink.textContent = `Browse all 45 matchups →`;
+        }
+      }
+
+      // Spec table
+      thA.textContent = a.shortName;
+      thB.textContent = b.shortName;
+      const rows: [string, string, string][] = [
+        ['Width', fmtLen(a.widthMm), fmtLen(b.widthMm)],
+        ['Height', fmtLen(a.heightMm), fmtLen(b.heightMm)],
+        ['Body Thickness (Flat)', fmtLen(a.bodyThickMm), fmtLen(b.bodyThickMm)],
+        ['Max Depth (w/ Sticks/Grips)', fmtLen(a.maxThickMm), fmtLen(b.maxThickMm)],
+        ['Weight', fmtWt(a.weightG), fmtWt(b.weightG)],
+        ['Display Size & Panel', `${a.screenIn}" ${a.panelType} (${a.aspectRatio})`, `${b.screenIn}" ${b.panelType} (${b.aspectRatio})`],
+        ['Screen Area', `${sA.areaCm2.toFixed(1)} cm²`, `${sB.areaCm2.toFixed(1)} cm²`],
+        ['Resolution & Refresh', `${a.resolution} @ ${a.refreshHz}Hz`, `${b.resolution} @ ${b.refreshHz}Hz`],
+        ['Battery Capacity', `${a.batteryWh} Wh`, `${b.batteryWh} Wh`],
+        ['Launch MSRP', `$${a.priceUsd}`, `$${b.priceUsd}`],
+      ];
+      tbody.innerHTML = rows
+        .map(
+          ([label, va, vb]) => `
+        <tr>
+          <td class="px-3 sm:px-4 py-2 font-medium" style="color:var(--muted)">${label}</td>
+          <td class="px-3 sm:px-4 py-2 font-mono font-semibold" style="color:var(--ink)">${va}</td>
+          <td class="px-3 sm:px-4 py-2 font-mono font-semibold" style="color:var(--ink)">${vb}</td>
+        </tr>`
+        )
+        .join('');
+    }
+
+    // Event bindings
+    selA.addEventListener('change', () => { state.a = selA.value; markUsed(); render(); });
+    selB.addEventListener('change', () => { state.b = selB.value; markUsed(); render(); });
+    swapBtn.addEventListener('click', () => {
+      const tmp = state.a;
+      state.a = state.b;
+      state.b = tmp;
+      selA.value = state.a;
+      selB.value = state.b;
+      markUsed();
+      render();
+    });
+    refSel.addEventListener('change', () => { state.refId = refSel.value; markUsed(); render(); });
+    opacityInput.addEventListener('input', () => { state.opacity = Number(opacityInput.value); render(); });
+
+    document.querySelectorAll('.s2s-mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = ((btn as HTMLElement).dataset.mode || 'side') as typeof state.mode;
+        markUsed();
+        render();
+      });
+    });
+    document.querySelectorAll('.s2s-unit-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.unit = ((btn as HTMLElement).dataset.unit || 'mm') as typeof state.unit;
+        markUsed();
+        render();
+      });
+    });
+    document.querySelectorAll('.s2s-align-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.align = ((btn as HTMLElement).dataset.align || 'center') as typeof state.align;
+        render();
+      });
+    });
+    document.querySelectorAll('.s2s-quick-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const el = pill as HTMLElement;
+        if (el.dataset.a && el.dataset.b) {
+          state.a = el.dataset.a;
+          state.b = el.dataset.b;
+          selA.value = state.a;
+          selB.value = state.b;
+          markUsed();
+          render();
+        }
+      });
+    });
+
+    // Copy Share Link
+    copyLinkBtn.addEventListener('click', async () => {
+      const url = `${location.origin}/?a=${state.a}&b=${state.b}&mode=${state.mode}&unit=${state.unit}`;
+      await safeCopyText(url);
+      const orig = copyLinkBtn.textContent;
+      copyLinkBtn.textContent = '✓ Link Copied';
+      setTimeout(() => { copyLinkBtn.textContent = orig; }, 1800);
+    });
+
+    // Copy Reddit Markdown Table (virality hook for r/NintendoSwitch2, r/Handhelds, r/SteamDeck)
+    if (copyRedditBtn) {
+      copyRedditBtn.addEventListener('click', async () => {
+        const a = bySlug.get(state.a) || HANDHELDS[0];
+        const b = bySlug.get(state.b) || HANDHELDS[1];
+        const shareUrl = `${location.origin}/?a=${a.slug}&b=${b.slug}&mode=${state.mode}`;
+        const md = [
+          `| Spec | ${a.name} | ${b.name} |`,
+          `|---|---|---|`,
+          `| **Width × Height** | ${fmtLen(a.widthMm)} × ${fmtLen(a.heightMm)} | ${fmtLen(b.widthMm)} × ${fmtLen(b.heightMm)} |`,
+          `| **Body / Max Depth** | ${fmtLen(a.bodyThickMm)} / ${fmtLen(a.maxThickMm)} | ${fmtLen(b.bodyThickMm)} / ${fmtLen(b.maxThickMm)} |`,
+          `| **Weight** | ${fmtWt(a.weightG)} | ${fmtWt(b.weightG)} |`,
+          `| **Display** | ${a.screenIn}" ${a.resolution} @ ${a.refreshHz}Hz | ${b.screenIn}" ${b.resolution} @ ${b.refreshHz}Hz |`,
+          ``,
+          `Interactive 1:1 overlay & thickness view: [Switch2Size](${shareUrl})`,
+        ].join('\n');
+        await safeCopyText(md);
+        const orig = copyRedditBtn.textContent;
+        copyRedditBtn.textContent = '✓ Reddit Table Copied';
+        setTimeout(() => { copyRedditBtn.textContent = orig; }, 1800);
+      });
+    }
+
+    // Copy Embed Snippet
+    copyEmbedBtn.addEventListener('click', async () => {
+      const embedUrl = `${location.origin}/?a=${state.a}&b=${state.b}&mode=${state.mode}&embed=1`;
+      const snippet = `<iframe src="${embedUrl}" width="100%" height="640" style="border:0;border-radius:12px" loading="lazy" title="Switch2Size 1:1 Handheld Size Comparison"></iframe>`;
+      await safeCopyText(snippet);
+      const orig = copyEmbedBtn.textContent;
+      copyEmbedBtn.textContent = '✓ Embed Copied';
+      setTimeout(() => { copyEmbedBtn.textContent = orig; }, 1800);
+    });
+
+    // Export 1200x630 PNG Card (100% client-side canvas)
+    exportBtn.addEventListener('click', () => {
+      const a = bySlug.get(state.a) || HANDHELDS[0];
+      const b = bySlug.get(state.b) || HANDHELDS[1];
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 630;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+      ctx.fillStyle = isDark ? '#0A0D14' : '#F4F6FA';
+      ctx.fillRect(0, 0, 1200, 630);
+
+      // Subtle blueprint grid
+      ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.10)' : 'rgba(15,23,42,0.07)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < 1200; gx += 30) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, 630); ctx.stroke(); }
+      for (let gy = 0; gy < 630; gy += 30) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(1200, gy); ctx.stroke(); }
+
+      // Header
+      ctx.fillStyle = isDark ? '#F8FAFC' : '#0F172A';
+      ctx.font = 'bold 34px system-ui, -apple-system, sans-serif';
+      ctx.fillText(`${a.shortName} vs ${b.shortName} — 1:1 Size Scale`, 56, 72);
+      ctx.fillStyle = isDark ? '#94A3B8' : '#475569';
+      ctx.font = '18px monospace';
+      ctx.fillText(verdictEl.textContent || '', 56, 108);
+
+      // Draw proportional consoles side-by-side
+      const gapMm = 36;
+      const scale = Math.min(1040 / (a.widthMm + b.widthMm + gapMm), 290 / Math.max(a.heightMm, b.heightMm), 1.9);
+      const totalW = (a.widthMm + b.widthMm + gapMm) * scale;
+      const sx = (1200 - totalW) / 2;
+      const baseY = 445;
+
+      const paintBox = (h: Handheld, x: number, color: string) => {
+        const w = h.widthMm * scale;
+        const ht = h.heightMm * scale;
+        const y = baseY - ht;
+        ctx.fillStyle = color + '33';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, ht, Math.min(20, ht * 0.2));
+        ctx.fill();
+        ctx.stroke();
+
+        const scr = screenDims(h);
+        const sw = Math.min(scr.wMm * scale, w * 0.84);
+        const sh = Math.min(scr.hMm * scale, ht * 0.84);
+        ctx.fillStyle = color + '22';
+        ctx.lineWidth = 2;
+        ctx.fillRect(x + (w - sw) / 2, y + (ht - sh) / 2, sw, sh);
+        ctx.strokeRect(x + (w - sw) / 2, y + (ht - sh) / 2, sw, sh);
+
+        ctx.fillStyle = isDark ? '#F8FAFC' : '#0F172A';
+        ctx.font = 'bold 20px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${h.screenIn}" ${h.resolution}`, x + w / 2, y + ht / 2 + 7);
+        ctx.fillStyle = color;
+        ctx.font = 'bold 24px system-ui, sans-serif';
+        ctx.fillText(h.name, x + w / 2, y - 16);
+        ctx.fillStyle = isDark ? '#CBD5E1' : '#334155';
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText(`${fmtLen(h.widthMm)} × ${fmtLen(h.heightMm)} · ${fmtWt(h.weightG)}`, x + w / 2, baseY + 34);
+        ctx.textAlign = 'left';
+      };
+
+      paintBox(a, sx, '#E60012');
+      paintBox(b, sx + (a.widthMm + gapMm) * scale, '#0EA5E9');
+
+      // Footer attribution
+      ctx.fillStyle = isDark ? '#64748B' : '#64748B';
+      ctx.font = 'bold 16px monospace';
+      ctx.fillText('switch2size.com · 1:1 Interactive Handheld Size Comparator', 56, 592);
+
+      const link = document.createElement('a');
+      link.download = `${a.slug}-vs-${b.slug}-size-comparison.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    render();
+  }
+</script>

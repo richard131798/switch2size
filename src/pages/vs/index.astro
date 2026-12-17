@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllMatchupPairs, compareHandhelds } from '../../data/handhelds';
+
+const allPairs = getAllMatchupPairs();
+const switch2Pairs = allPairs.filter((p) => p.aSlug === 'switch-2');
+const otherPairs = allPairs.filter((p) => p.aSlug !== 'switch-2');
+---
+
+<BaseLayout
+  title="Handheld Console Size Comparisons (45 Matchups)"
+  description="Browse all 45 1:1 handheld gaming console size matchups, including Nintendo Switch 2 vs Steam Deck OLED, Switch OLED, Switch Lite, ROG Ally X, and Legion Go."
+  pageType="directory"
+  hideNextSteps={true}
+>
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 py-8 space-y-10">
+    <div class="space-y-2">
+      <p class="font-mono text-xs font-bold uppercase" style="color:var(--accent)">1:1 Matchup Directory</p>
+      <h1 class="font-display text-2xl sm:text-4xl font-bold" style="color:var(--ink)">
+        Handheld Console Size Comparisons
+      </h1>
+      <p class="text-sm max-w-2xl" style="color:var(--muted)">
+        Every matchup below opens a pre-locked 1:1 millimeter scale diagram, X-Ray overlay, top-down grip thickness comparison, and carrying-case fit verdict.
+      </p>
+    </div>
+
+    <section class="space-y-4">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">
+        Nintendo Switch 2 vs Every Handheld ({switch2Pairs.length})
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {switch2Pairs.map((p) => {
+          const d = compareHandhelds(p.a, p.b);
+          return (
+            <a href={`/vs/${p.pairSlug}/`} class="ui-card ui-card-interactive spring-press p-4 space-y-2">
+              <div class="font-display text-base font-bold" style="color:var(--ink)">
+                Switch 2 vs {p.b.name}
+              </div>
+              <p class="text-xs leading-relaxed" style="color:var(--muted)">
+                {d.headlineVerdict}
+              </p>
+              <div class="font-mono text-[11px] font-bold" style="color:var(--accent-b)">
+                Open 1:1 diagram →
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="font-display text-xl font-bold" style="color:var(--ink)">
+        PC &amp; Retro Handheld Matchups ({otherPairs.length})
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {otherPairs.map((p) => {
+          const d = compareHandhelds(p.a, p.b);
+          return (
+            <a href={`/vs/${p.pairSlug}/`} class="ui-card ui-card-interactive spring-press p-4 space-y-2">
+              <div class="font-display text-base font-bold" style="color:var(--ink)">
+                {p.a.shortName} vs {p.b.shortName}
+              </div>
+              <p class="text-xs leading-relaxed" style="color:var(--muted)">
+                {d.headlineVerdict}
+              </p>
+              <div class="font-mono text-[11px] font-bold" style="color:var(--accent-b)">
+                Open 1:1 diagram →
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
